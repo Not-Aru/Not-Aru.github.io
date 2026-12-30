@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aru Verma · Solar system</title>
+<meta name="description" content="Explore Aru Verma’s personal solar system. About, projects and contact.">
+<style>* {box-sizing:border-box}
+:root {color:#faf4e9; background:#050711; font:16px system-ui,sans-serif; color-scheme:dark}
+body {margin:0; height:100dvh; overflow:hidden; background:
+ radial-gradient(ellipse at center,#63352442,transparent 40%),
+ radial-gradient(ellipse at 25% 64%,#22265055,transparent 55%),
+ radial-gradient(ellipse at 80% 25%,#10314844,transparent 53%)}
+canvas,main,nav {position:absolute; inset:0; width:100%; height:100%}
+header,footer {position:absolute; left:5%; right:5%; display:flex; align-items:center; justify-content:space-between; z-index:2}
+header {top:5%}
+footer {bottom:5%; color:#98a1ba}
+a,button {color:inherit; text-decoration:none; cursor:pointer}
+button,footer,small,.back,nav span {font:11px ui-monospace,Menlo,monospace; letter-spacing:.15em; text-transform:uppercase}
+.brand,button {display:flex; align-items:center; gap:12px}
+.brand {font:clamp(23px,2vw,32px) Georgia,serif; letter-spacing:-.04em}
+button {border:1px solid #ffffff40; border-radius:30px; padding:14px 18px; background:#090e1d88}
+button i {width:8px; height:10px; border-inline:2px solid}
+.paused button i {border:5px solid transparent; border-left:8px solid; border-right:none}
+button:hover {background:#ffffff18}
+footer b {font:italic 17px Georgia,serif; text-transform:none; letter-spacing:.02em; color:#dedbea; position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap}
+nav a,#portrait {position:absolute; width:max(48px,var(--size)); aspect-ratio:1; transform:translate(-50%,-50%); display:grid; place-items:center; border-radius:50%}
+nav a {left:50%; top:50%}
+nav i,#portrait i {display:block; position:relative; width:var(--size); aspect-ratio:1; border-radius:50%; transition:scale .5s; box-shadow:inset 1px 1px 3px #fff6,0 0 28px var(--glow)}
+nav span {position:absolute; top:calc(100% + 15px); padding:5px; text-shadow:0 1px 5px #000; transition:letter-spacing .4s}
+nav a:is(:focus-visible,:hover) i {scale:1.2}
+nav a:is(:focus-visible,:hover) span {letter-spacing:.28em; color:#ffd494}
+.sun {--size:clamp(68px,13vmin,155px); --glow:#ff7725}
+.sun i {background:radial-gradient(circle at 42% 36%,#fffdeb,#ffe593 48%,#ffae40 80%,#fc742a); animation:breathe 5s ease-in-out infinite alternate}
+.sun i:before,.sun i:after {content:""; position:absolute; inset:-8%; border:1px solid #ffce7755; border-radius:50%; animation:ripple 6s infinite}
+.sun i:after {animation-delay:-3s}
+@keyframes breathe {
+ from {box-shadow:0 0 16px #ffc045,0 0 52px #ff801ca6,0 0 110px #ff671952}
+ to {box-shadow:0 0 24px #ffce68,0 0 78px #ff8d21ba,0 0 150px #ff671966}
+}
+@keyframes ripple {to {transform:scale(1.46);opacity:0}}
+.earth {--size:clamp(36px,6.6vmin,82px); --glow:#43c9ce44}
+.earth i {background:
+ radial-gradient(circle at 16% 26%,transparent 12%,#05263866 54%,#030c21 79%),
+ radial-gradient(ellipse at 62% 64%,#abdbbc 8%,transparent 10%),
+ radial-gradient(ellipse at 19% 5%,#dcfff9 12%,transparent 14%),
+ repeating-linear-gradient(155deg,#5dbfae,#97e6c8 10%,#47afbc 12%,#147aa2 26%,#aeddd3 30%)}
+.earth i:after {content:"";position:absolute; width:19%;aspect-ratio:1; border-radius:50%;background:linear-gradient(130deg,#fff,#494864 68%);left:118%;top:-10%}
+.saturn {--size:clamp(46px,9vmin,108px); --glow:#d9925540}
+.saturn i {transform:rotate(-24deg);background:
+ radial-gradient(circle at 85% 85%,transparent 8%,#45203833 48%,#1a1024ed 80%),
+ linear-gradient(#df8867,#ffdbab 26%,#db855e 28%,#efaf80 35%,#ffd797 40%,#e59970 41%,#ffce99 64%,#c97b57 66%,#fab575 71%,#ffe6b9 90%)}
+.saturn i:after,.saturn i:before {content:"";position:absolute; inset:32% -49%;border-radius:50%;border:calc(var(--size)*.075) solid #fdd39fd4; box-shadow:0 0 0 2px #100d21,0 0 0 3px #ffdaab88;clip-path:inset(50% -10% -60%)}
+.saturn i:before {clip-path:polygon(-10% -60%,110% -60%,110% 51%,75% 51%,73% -60%,27% -60%,25% 51%,-10% 51%)}
+.ice {--size:clamp(33px,5.6vmin,72px); --glow:#938cff4a}
+.ice i {background:radial-gradient(circle at 14% 70%,#ddd4ff,#8d96ff 26%,#5956bc 47%,#201b50 69%,#090f27 85%)}
+dialog {background:#090d1af7; color:inherit; border:1px solid #ffffff26; border-radius:24px; padding:36px; width:min(440px,92vw); text-align:center}
+dialog::backdrop {background:#03051299; backdrop-filter:blur(9px)}
+.back {display:block;text-align:left}
+#portrait {position:relative; margin:60px auto 42px; transform:none; --size:90px}
+dialog[open] #portrait {animation:arrive .65s ease-out}
+@keyframes arrive {from {scale:.25; opacity:0}}
+h1 {font:44px Georgia,serif; margin:10px 0}
+small {color:#ffcf98}
+p {line-height:1.65; color:#c3c8db}
+section a {display:inline-block; padding:10px; text-decoration:underline; text-underline-offset:6px}
+.paused *, .paused *:before,.paused *:after {animation-play-state:paused!important}
+.paused #portrait {animation:none!important}
+@media(max-width:650px),(max-height:500px){
+ footer span,time {display:none}
+ button span {display:none}
+ nav span {font-size:10px;top:calc(100% + 7px)}
+ header {top:3%}
+}
+@media(max-height:500px){
+ footer {display:none}
+ .sun {--size:48px}
+ nav span {top:95%}
+}
+@media(prefers-reduced-motion:reduce){* {transition:none!important}}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<header>
+<a class="brand" href="#home"><svg viewBox="-20 -20 40 40" width="38" fill="none" stroke="currentColor" aria-hidden="true"><circle r="11"/><ellipse rx="19" ry="6" transform="rotate(-35)"/><circle cx="13" cy="-12" r="2" fill="currentColor"/></svg>Aru Verma</a>
+<button id="motion" aria-label="Pause motion"><i></i><span>Pause</span></button>
+</header>
+<main>
+<nav aria-label="Solar system">
+<a href="#home" class="sun" aria-label="Sun, home"><i></i><span>Home</span></a>
+<a href="#about" class="earth"><i></i><span>About</span></a>
+<a href="#projects" class="saturn"><i></i><span>Projects</span></a>
+<a href="#contact" class="ice"><i></i><span>Contact</span></a>
+</nav>
+</main>
+<footer><span>Sol &nbsp; / &nbsp; 01</span><b>Select a planet to explore</b><time></time></footer>
+<dialog aria-labelledby="heading">
+<a href="#home" class="back">← &nbsp; Sun / Home</a>
+<div id="portrait" aria-hidden="true"><i></i></div>
+<section id="about">
+<small>01 &nbsp; / &nbsp; Earth</small>
+<h1>Aru Verma</h1>
+<p>Hi, I’m Aru. This is my little corner of the internet. I’m experimenting with Blood and building a solar system you can explore.</p>
+<a href="https://www.linkedin.com/in/aru-verma/">LinkedIn ↗</a>
+</section>
+<section id="projects">
+<small>02 &nbsp; / &nbsp; Saturn</small>
+<h1>Projects</h1>
+<p>My first entry here is the map you just flew through. A tiny interactive orrery built with light, gradients and a few hundred stars.</p>
+<a href="https://github.com/Not-Aru">GitHub ↗</a>
+</section>
+<section id="contact">
+<small>03 &nbsp; / &nbsp; Neptune</small>
+<h1>Say hello</h1>
+<p>Have a question or an idea for something we could build together?</p>
+<a href="https://www.linkedin.com/in/aru-verma/">Message me on LinkedIn ↗</a>
+</section>
+</dialog>
+<script>const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const planets = [...document.querySelectorAll('nav a:not(.sun)')];
+const dialog = document.querySelector('dialog');
+const portrait = document.querySelector('#portrait');
+const motion = document.querySelector('#motion');
+const clock = document.querySelector('time');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let paused = reduced.matches;
+let width, height, stars, elapsed = 0, drift = 0, last = 0, frame;
+let mouseX = 0, mouseY = 0, x = 0, y = 0;
+
+function resize() {
+  width = innerWidth;
+  height = innerHeight;
+  const ratio = Math.min(devicePixelRatio, 2);
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  stars = Array.from({length: Math.min(1400, 180 + width * height / 1400)}, () => ({
+    x: Math.random() * width, y: Math.random() * height,
+    radius: .35 + Math.random() ** 4 * 1.12,
+    phase: Math.random() * 6.28, speed: .35 + Math.random()
+  }));
+  draw();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  for (const star of stars) {
+    const r = star.radius;
+    const sx = star.x + x * r, sy = star.y + y * r;
+    ctx.globalAlpha = .56 + .36 * Math.sin(elapsed * star.speed + star.phase);
+    ctx.fillStyle = star.speed > 1.1 ? '#ffdfb2' : '#c4dbff';
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, 2 * Math.PI);
+    ctx.fill();
+    if (r > 1.41) {
+      ctx.fillRect(sx - 4, sy - .35, 8, .7);
+      ctx.fillRect(sx - .35, sy - 4, .7, 8);
+    }
+  }
+  ctx.restore();
+
+  const narrow = width < height * .95;
+  const tilt = narrow ? 0 : -.14;
+  const span = Math.min(width, height * 2.15);
+  const vertical = Math.min(height, width * 1.94);
+  const angles = narrow ? [1.05, 4.08, -.89] : [.89, 3.97, -.54];
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate(tilt);
+  planets.forEach((planet, i) => {
+    const a = span * [.205, .335, .434][i];
+    const b = vertical * [.212, .31, .402][i];
+    ctx.beginPath();
+    ctx.ellipse(0, 0, a, b, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = '#bdc9ec38';
+    ctx.lineWidth = .8;
+    ctx.stroke();
+    ctx.setLineDash([1, 14]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#dfe5ff50';
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Keep each destination in its own sector as it drifts.
+    const angle = angles[i] + .065 * Math.sin(drift * .17 + i * 2);
+    const u = a * Math.cos(angle), v = b * Math.sin(angle);
+    planet.style.left = width / 2 + u * Math.cos(tilt) - v * Math.sin(tilt) + 'px';
+    planet.style.top = height / 2 + v * Math.cos(tilt) + u * Math.sin(tilt) + 'px';
+  });
+  ctx.restore();
+}
+
+function tick(now) {
+  const dt = Math.min(now - last, 60) / 1000;
+  elapsed += dt;
+  if (!document.querySelector('nav a:hover, nav a:focus-visible')) {
+    drift += dt;
+  }
+  last = now;
+  x += (mouseX - x) * .045;
+  y += (mouseY - y) * .045;
+  draw();
+  frame = requestAnimationFrame(tick);
+}
+
+function syncMotion() {
+  cancelAnimationFrame(frame);
+  document.body.classList.toggle('paused', paused);
+  const action = paused ? 'Play' : 'Pause';
+  motion.querySelector('span').textContent = action;
+  motion.setAttribute('aria-label', action + ' motion');
+  if (!paused && !dialog.open && !document.hidden) frame = requestAnimationFrame(tick);
+}
+
+function navigate() {
+  const destination = planets.find(planet => planet.hash === location.hash);
+  if (destination) {
+    for (const section of dialog.querySelectorAll('section')) {
+      section.hidden = '#' + section.id !== location.hash;
+      if (!section.hidden) {
+        const heading = section.querySelector('h1');
+        heading.id = section.id + '-title';
+        dialog.setAttribute('aria-labelledby', heading.id);
+        document.title = destination.textContent + ' · Aru Verma';
+      }
+    }
+    portrait.className = destination.className;
+    if (!dialog.open) dialog.showModal();
+  } else {
+    dialog.close();
+    document.title = 'Aru Verma · Solar system';
+  }
+  syncMotion();
+}
+
+motion.onclick = () => { paused = !paused; syncMotion(); };
+reduced.onchange = () => { paused = reduced.matches; syncMotion(); };
+dialog.oncancel = event => { event.preventDefault(); location.hash = 'home'; };
+dialog.onclick = event => {
+  if (event.target !== dialog) return;
+  const box = dialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) location.hash = 'home';
+};
+addEventListener('hashchange', navigate);
+addEventListener('resize', resize);
+addEventListener('pointermove', event => {
+  mouseX = 12 * (event.clientX / width - .5);
+  mouseY = 12 * (event.clientY / height - .5);
+});
+document.addEventListener('visibilitychange', syncMotion);
+function updateClock() {
+  clock.textContent = new Date().toISOString().slice(11, 19) + ' UTC';
+}
+updateClock();
+setInterval(updateClock, 1000);
+resize();
+navigate();
+</script>
+</body>
+</html>

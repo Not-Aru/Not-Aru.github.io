@@ -1,0 +1,9 @@
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let template = std.sys.Fs.read_text("src/site.html")?
+        let style = std.sys.Fs.read_text("src/sky.css")?
+        let script = std.sys.Fs.read_text("src/orbits.js")?
+        let page = template.replace("@@style@@", style).replace("@@script@@", script)
+        std.sys.write_text("index.html", page)?
+    }
+}
