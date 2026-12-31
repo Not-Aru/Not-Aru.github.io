@@ -17,11 +17,11 @@ button i {width:8px; height:10px; border-inline:2px solid}
 .paused button i {border:5px solid transparent; border-left:8px solid; border-right:none}
 button:hover {background:#ffffff18}
 footer b {font:italic 17px Georgia,serif; text-transform:none; letter-spacing:.02em; color:#dedbea; position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap}
-nav a:not(.resume),.earth-group,#portrait {position:absolute; width:max(48px,var(--size)); aspect-ratio:1; transform:translate(-50%,-50%); display:grid; place-items:center; border-radius:50%}
+nav a:not(.resume),.earth-group {position:absolute; width:max(48px,var(--size)); aspect-ratio:1; transform:translate(-50%,-50%); display:grid; place-items:center; border-radius:50%}
 nav a:not(.resume),.earth-group {left:50%; top:50%}
 .resume {position:absolute; top:calc(100% + 43px); left:50%; transform:translateX(-50%); padding:10px 15px; white-space:nowrap; font:13px/1.4 system-ui,sans-serif; color:#bcf6ea; background:#091923e6; border:1px solid #84e2cf66; border-radius:24px}
 .resume:is(:hover,:focus-visible) {color:#071d22; background:#bcf6ea; box-shadow:0 0 22px #43c9ce44}
-nav i,#portrait i {display:block; position:relative; width:var(--size); aspect-ratio:1; border-radius:50%; transition:scale .5s; box-shadow:inset 1px 1px 3px #fff6,0 0 28px var(--glow)}
+nav i {display:block; position:relative; width:var(--size); aspect-ratio:1; border-radius:50%; transition:scale .5s; box-shadow:inset 1px 1px 3px #fff6,0 0 28px var(--glow)}
 nav span {position:absolute; top:calc(100% + 15px); padding:5px; text-shadow:0 1px 5px #000; transition:letter-spacing .4s}
 nav a:is(:focus-visible,:hover) i {scale:1.2}
 nav a:is(:focus-visible,:hover) span {letter-spacing:.28em; color:#ffd494}
@@ -35,12 +35,13 @@ nav a:is(:focus-visible,:hover) span {letter-spacing:.28em; color:#ffd494}
 }
 @keyframes ripple {to {transform:scale(1.46);opacity:0}}
 .earth,.earth-group {--size:clamp(36px,6.6vmin,82px); --glow:#43c9ce44}
-.earth i {background:
- radial-gradient(circle at 16% 26%,transparent 12%,#05263866 54%,#030c21 79%),
- radial-gradient(ellipse at 62% 64%,#abdbbc 8%,transparent 10%),
- radial-gradient(ellipse at 19% 5%,#dcfff9 12%,transparent 14%),
- repeating-linear-gradient(155deg,#5dbfae,#97e6c8 10%,#47afbc 12%,#147aa2 26%,#aeddd3 30%)}
-.earth i:after {content:"";position:absolute; width:19%;aspect-ratio:1; border-radius:50%;background:linear-gradient(130deg,#fff,#494864 68%);left:118%;top:-10%}
+.earth i canvas:first-child {border-radius:50%; transform:rotate(23.4deg)}
+.earth i:before {content:""; position:absolute; inset:0; z-index:1; border-radius:50%;
+ background:radial-gradient(circle at 25% 22%,#ffffff33,transparent 33%,#031337bf 71%,#040c23 82%);
+ box-shadow:inset 1px 1px 3px #baffff99}
+.lunar {border-radius:50%; pointer-events:none}
+.earth i .lunar {width:19%; height:19%; left:118%; top:-10%}
+[data-world]:not([data-world="earth"]) .lunar {display:none}
 .saturn {--size:clamp(46px,9vmin,108px); --glow:#d9925540}
 .saturn i {transform:rotate(-24deg);background:
  radial-gradient(circle at 85% 85%,transparent 8%,#45203833 48%,#1a1024ed 80%),
@@ -49,18 +50,58 @@ nav a:is(:focus-visible,:hover) span {letter-spacing:.28em; color:#ffd494}
 .saturn i:before {clip-path:polygon(-10% -60%,110% -60%,110% 51%,75% 51%,73% -60%,27% -60%,25% 51%,-10% 51%)}
 .ice {--size:clamp(33px,5.6vmin,72px); --glow:#938cff4a}
 .ice i {background:radial-gradient(circle at 14% 70%,#ddd4ff,#8d96ff 26%,#5956bc 47%,#201b50 69%,#090f27 85%)}
-dialog {background:#090d1af7; color:inherit; border:1px solid #ffffff26; border-radius:24px; padding:36px; width:min(440px,92vw); text-align:center}
-dialog::backdrop {background:#03051299; backdrop-filter:blur(9px)}
-.back {display:block;text-align:left}
-#portrait {position:relative; margin:60px auto 42px; transform:none; --size:90px}
-dialog[open] #portrait {animation:arrive .65s ease-out}
-@keyframes arrive {from {scale:.25; opacity:0}}
-h1 {font:44px Georgia,serif; margin:10px 0}
-small {color:#ffcf98}
-p {line-height:1.65; color:#c3c8db}
-section a {display:inline-block; padding:10px; text-decoration:underline; text-underline-offset:6px}
+[hidden] {display:none!important}
+.back {display:inline-flex; align-items:center; min-height:44px}
+.back kbd {margin-left:12px; padding:3px 6px; font:inherit; letter-spacing:.08em; border:1px solid #ffffff50; border-bottom-width:2px; border-radius:5px; background:#ffffff0d}
+.back:is(:hover,:focus-visible) {color:#ffcf98}
+.back:is(:hover,:focus-visible) kbd {border-color:currentColor; background:#ffcf9814}
+main {overflow:clip}
+.departing {position:fixed; pointer-events:none; isolation:isolate; --accent:#ffcb95}
+article {position:absolute; inset:0; display:grid; grid-template-columns:54% 46%; align-items:center; overflow-x:hidden; overflow-y:auto; padding: max(105px,13dvh) 0; scrollbar-width:thin}
+#portrait {width:min(37vw,61dvh,680px); position:relative; aspect-ratio:1; justify-self:center; pointer-events:none; --accent:#91ece9}
+#portrait[data-world="saturn"] {width:min(21vw,35dvh,480px); --accent:#ffcb95}
+#portrait[data-world="ice"] {--accent:#9da9ff}
+#portrait:before {content:""; position:absolute; inset:0; border-radius:50%; box-shadow:0 0 10vmin var(--accent); opacity:.22}
+.sphere {position:absolute; inset:0; border-radius:50%; overflow:hidden;
+ box-shadow:0 0 3px var(--accent),0 0 34px color-mix(in srgb,var(--accent) 25%,transparent);
+ transform:rotate(14deg)}
+.sphere:after {content:"";position:absolute;inset:0;border-radius:50%;
+ background:radial-gradient(circle at 28% 23%,#ffffff40,transparent 32%,#09133424 45%,#080c2cd9 64%,#050716fa 77%),
+ radial-gradient(circle at 36% 40%,transparent 40%,#04071770);
+ box-shadow:inset 6px 4px 13px #ffffff50,inset -3px -2px 10px #5268bd5c,inset 0 0 3px var(--accent)}
+[data-world="earth"] .sphere {transform:rotate(23.4deg)}
+[data-world="saturn"] .sphere {transform:rotate(-24deg)}
+[data-world="saturn"] .sphere:after {background:radial-gradient(circle at 70% 20%,#ffffff30,transparent 30%,#3f172a44 50%,#150f23ed 74%)}
+[data-world="saturn"]:after,[data-world="saturn"] .moon {
+ content:"";position:absolute; inset:23% -56%; transform:rotate(-24deg);
+ background:radial-gradient(ellipse closest-side, transparent 53%,#c48e6d66 54%,#b9806055 60%,#ffe6bc 61%,#daa474 65%,#fdd59f 70%,#9e6549 76%,transparent 77% 79%,#dfb788 80%,#b88869 84%,#f5d5ab 85%,#a07754 90%,transparent 91% 94%,#ffdbaf66 95%,transparent 96%);
+ clip-path:inset(50% 0 0)}
+[data-world="saturn"] .moon {clip-path:inset(0 0 50%);z-index:-1}
+[data-world="earth"] .moon {position:absolute; width:12%; aspect-ratio:1; top:-2%; right:-6%;
+ animation:float 12s ease-in-out infinite alternate}
+@keyframes float {to {transform:translate(35%,80%)}}
+section {position:relative; width:min(37vw,490px); margin-left:3vw; outline:none; padding:12px 0}
+small {display:flex; align-items:center; gap:14px; color:var(--accent); letter-spacing:.22em}
+small:before {content:""; width:38px; height:1px; background:currentColor}
+h1 {font:normal clamp(44px,6.1vw,104px)/1.05 Georgia,serif; letter-spacing:-.05em; margin:24px 0}
+p {font-size:clamp(16px,1.3vw,21px); line-height:1.75; color:#c3c8db; margin:0 0 22px; max-width:38ch}
+section a {display:inline-block; padding:12px 0; border-bottom:1px solid var(--accent)}
+section a:hover {color:var(--accent)}
+@media(max-width:740px) and (orientation:portrait), (max-width:540px){
+ article {grid-template-columns:100%; align-content:safe center; row-gap:6dvh; padding:100px 0 44px}
+ #portrait {width:min(59vw,34dvh)}
+ #portrait[data-world="saturn"] {width:min(37vw,24dvh); margin-block:min(24vw,16dvh)}
+ section {width:82%; max-width:440px; margin:auto}
+ h1 {margin:15px 0}
+ p {margin-bottom:10px; line-height:1.55}
+}
+@media(max-height:550px) and (min-width:541px){
+ article {padding:68px 0 24px; align-items:safe center}
+ h1 {font-size:40px; margin:12px 0}
+ p {font-size:15px; line-height:1.45; margin-bottom:6px}
+}
 .paused *, .paused *:before,.paused *:after {animation-play-state:paused!important}
-.paused #portrait {animation:none!important}
+
 @media(max-width:650px),(max-height:500px){
  footer span,time {display:none}
  button span {display:none}
@@ -81,3 +122,32 @@ nav .label-above span {top:auto; bottom:calc(100% + 7px)}
  nav .label-above span {bottom:95%}
 }
 @media(prefers-reduced-motion:reduce){* {transition:none!important}}
+
+nav a[href^="#"]:not(.sun), #portrait {
+  cursor:grab; touch-action:none; user-select:none; -webkit-user-drag:none;
+}
+#portrait {pointer-events:auto; border-radius:50%}
+nav a.dragging, #portrait.dragging {cursor:grabbing}
+.earth-group:has(.dragging), nav a.dragging {z-index:1}
+
+/* Endurance uses a single transparent sprite at both scales. */
+:root {--ship:url("data:image/png;base64,@@ship@@")}
+.ship {--size:clamp(22px,3.2vmin,34px); --glow:transparent}
+.ship i, .satellite i {background:var(--ship) center/contain no-repeat; box-shadow:none; opacity:.76; transform-origin:50% 52%}
+:is(.ship,.satellite):is(:hover,:focus-visible) i {opacity:1; filter:drop-shadow(0 0 4px #cfeaff80)}
+.ship i:after, .satellite i:after, .hull:after {content:""; position:absolute; left:72%; top:22%; width:max(2px,1.2%); aspect-ratio:1; border-radius:50%; background:#ffda94; box-shadow:0 0 5px #ff8d34,0 0 12px #ffaa46; animation:beacon 3.6s ease-out infinite}
+@keyframes beacon {0%,10%,100% {opacity:.12} 4% {opacity:1}}
+.craft, [data-world="ship"] .sphere, [data-world="ship"] .moon {display:none}
+#portrait[data-world="ship"] {--accent:#ffca81}
+#portrait[data-world="ship"]:before {display:none}
+[data-world="ship"] .craft {display:block; position:absolute; inset:0; perspective:1100px}
+.hull {position:absolute; inset:0; transform-origin:50% 52%; filter:drop-shadow(0 5px 9px #02051088); background:var(--ship) center/contain no-repeat}
+.hull:after {transform:translateZ(1px)}
+
+.satellite {display:none}
+[data-world="saturn"] .satellite {
+  display:grid; place-items:center; position:absolute; z-index:1;
+  width:max(44px,20%); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
+}
+.satellite i {position:relative; width:clamp(28px,5vmin,56px); aspect-ratio:1}
+.returning {position:fixed; pointer-events:none; perspective:1100px}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aru Verma · Solar system</title>
+<title>aru verma · Solar system</title>
 <meta name="description" content="Explore Aru Verma’s personal solar system. About, projects and contact.">
 <style>@@style@@</style>
 </head>
@@ -11,42 +11,53 @@
 <canvas aria-hidden="true"></canvas>
 <header>
 <a class="brand" href="#home"><svg viewBox="-20 -20 40 40" width="38" fill="none" stroke="currentColor" aria-hidden="true"><circle r="11"/><ellipse rx="19" ry="6" transform="rotate(-35)"/><circle cx="13" cy="-12" r="2" fill="currentColor"/></svg>Aru Verma</a>
+<a class="back" href="#home" aria-keyshortcuts="Escape" hidden>← &nbsp; <span>Solar system</span> <kbd>Esc</kbd></a>
 <button id="motion" aria-label="Pause motion"><i></i><span>Pause</span></button>
 </header>
 <main>
 <nav aria-label="Solar system">
 <a href="#home" class="sun" aria-label="Sun, home"><i></i><span>Home</span></a>
 <div class="earth-group">
-  <a href="#about" class="earth"><i></i><span>About</span></a>
+  <a href="#about" class="earth"><i><canvas aria-hidden="true"></canvas><canvas class="lunar" aria-hidden="true"></canvas></i><span>About</span></a>
   <a class="resume" href="https://drive.google.com/file/d/1t7yOHlUQZv4E_NE9GdcxWwXBob5LcNlU/view?usp=sharing" target="_blank" rel="noopener noreferrer">View résumé ↗</a>
 </div>
 <a href="#projects" class="saturn"><i></i><span>Projects</span></a>
 <a href="#contact" class="ice"><i></i><span>Contact</span></a>
+<a href="#films" class="ship" aria-label="Investigate distant spacecraft"><i aria-hidden="true"></i></a>
 </nav>
 </main>
-<footer><span>Sol &nbsp; / &nbsp; 01</span><b>Select a planet to explore</b><time></time></footer>
-<dialog aria-labelledby="heading">
-<a href="#home" class="back">← &nbsp; Sun / Home</a>
-<div id="portrait" aria-hidden="true"><i></i></div>
-<section id="about">
+<footer><span>Sol &nbsp; / &nbsp; 01</span><b>select a planet to explore</b><time></time></footer>
+<article hidden>
+<div id="portrait"><div class="craft"><div class="hull"></div></div><div class="sphere" aria-hidden="true"><canvas></canvas></div><div class="moon" aria-hidden="true"><canvas class="lunar"></canvas></div>
+<a class="satellite" href="#films" aria-label="Investigate the Endurance" draggable="false"><i></i></a>
+</div>
+<section data-page="about">
 <small>01 &nbsp; / &nbsp; Earth</small>
 <h1>Aru Verma</h1>
 <p>Hi, I’m Aru. This is my little corner of the internet. I’m experimenting with Blood and building a solar system you can explore.</p>
 <a href="https://www.linkedin.com/in/aru-verma/">LinkedIn ↗</a>
 </section>
-<section id="projects">
+<section data-page="projects">
 <small>02 &nbsp; / &nbsp; Saturn</small>
 <h1>Projects</h1>
 <p>My first entry here is the map you just flew through. A tiny interactive orrery built with light, gradients and a few hundred stars.</p>
 <a href="https://github.com/Not-Aru">GitHub ↗</a>
 </section>
-<section id="contact">
+<section data-page="contact">
 <small>03 &nbsp; / &nbsp; Neptune</small>
 <h1>Say hello</h1>
 <p>Have a question or an idea for something we could build together?</p>
 <a href="https://www.linkedin.com/in/aru-verma/">Message me on LinkedIn ↗</a>
 </section>
-</dialog>
+<section data-page="films">
+<small>04 &nbsp; / &nbsp; Endurance</small>
+<h1>Film log</h1>
+<p>You found the Endurance. Here’s what I’ve been watching back on Earth.</p>
+<a href="https://letterboxd.com/notaru/" target="_blank" rel="noopener noreferrer">My Letterboxd ↗</a>
+</section>
+</article>
+<script>@@earth@@</script>
+<script>@@globe@@</script>
 <script>@@script@@</script>
 </body>
 </html>
