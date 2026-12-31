@@ -1,13 +1,16 @@
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
-const planets = [...document.querySelectorAll('nav a:not(.sun)')];
+const planets = [...document.querySelectorAll('nav a[href^="#"]:not(.sun)')];
 const dialog = document.querySelector('dialog');
 const portrait = document.querySelector('#portrait');
 const motion = document.querySelector('#motion');
 const clock = document.querySelector('time');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reduced.matches;
-let width, height, stars, elapsed = 0, drift = 0, last = 0, frame;
+// A shared period keeps the three navigation targets separated.
+const orbitSeconds = 8 * 60;
+const targets = planets.map(planet => planet.closest('.earth-group') || planet);
+let width, height, stars, elapsed = 0, orbitTime = 0, last = 0, frame;
 let mouseX = 0, mouseY = 0, x = 0, y = 0;
 
 function resize() {
@@ -46,13 +49,14 @@ function draw() {
   const narrow = width < height * .95;
   const tilt = narrow ? 0 : -.14;
   const span = Math.min(width, height * 2.15);
-  const vertical = Math.min(height, width * 1.94);
+  const margin = height <= 500 ? 42 : 66;
+  const vertical = Math.min(height, width * 1.94, (height / 2 - margin) / .402);
   const angles = narrow ? [1.05, 4.08, -.89] : [.89, 3.97, -.54];
   ctx.save();
   ctx.translate(width / 2, height / 2);
   ctx.rotate(tilt);
-  planets.forEach((planet, i) => {
-    const a = span * [.205, .335, .434][i];
+  targets.forEach((target, i) => {
+    const a = Math.min(span * [.205, .335, .434][i], width / 2 - 46);
     const b = vertical * [.212, .31, .402][i];
     ctx.beginPath();
     ctx.ellipse(0, 0, a, b, 0, 0, Math.PI * 2);
@@ -64,11 +68,13 @@ function draw() {
     ctx.strokeStyle = '#dfe5ff50';
     ctx.stroke();
     ctx.setLineDash([]);
-    // Keep each destination in its own sector as it drifts.
-    const angle = angles[i] + .065 * Math.sin(drift * .17 + i * 2);
+    const angle = angles[i] + 2 * Math.PI * orbitTime / orbitSeconds;
     const u = a * Math.cos(angle), v = b * Math.sin(angle);
-    planet.style.left = width / 2 + u * Math.cos(tilt) - v * Math.sin(tilt) + 'px';
-    planet.style.top = height / 2 + v * Math.cos(tilt) + u * Math.sin(tilt) + 'px';
+    const dy = v * Math.cos(tilt) + u * Math.sin(tilt);
+    // Keep Earth's links clear of the Sun and outer labels clear of the footer.
+    target.classList.toggle('label-above', i === 0 ? dy < -vertical * .1 : dy > height * .4 - 80);
+    target.style.left = width / 2 + u * Math.cos(tilt) - v * Math.sin(tilt) + 'px';
+    target.style.top = height / 2 + dy + 'px';
   });
   ctx.restore();
 }
@@ -76,8 +82,8 @@ function draw() {
 function tick(now) {
   const dt = Math.min(now - last, 60) / 1000;
   elapsed += dt;
-  if (!document.querySelector('nav a:hover, nav a:focus-visible')) {
-    drift += dt;
+  if (!document.querySelector('nav a:hover, nav a:focus-visible, .earth-group:hover')) {
+    orbitTime = (orbitTime + dt) % orbitSeconds;
   }
   last = now;
   x += (mouseX - x) * .045;

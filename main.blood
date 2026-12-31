@@ -1,3 +1,5 @@
+namespace solar
+
 pub fn main() fails { std.sys.IoError, std.Malformed } {
     provide { std.sys.Host } {
         let template = std.sys.Fs.read_text("src/site.html")?

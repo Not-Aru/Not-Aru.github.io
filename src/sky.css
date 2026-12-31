@@ -17,8 +17,10 @@ button i {width:8px; height:10px; border-inline:2px solid}
 .paused button i {border:5px solid transparent; border-left:8px solid; border-right:none}
 button:hover {background:#ffffff18}
 footer b {font:italic 17px Georgia,serif; text-transform:none; letter-spacing:.02em; color:#dedbea; position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap}
-nav a,#portrait {position:absolute; width:max(48px,var(--size)); aspect-ratio:1; transform:translate(-50%,-50%); display:grid; place-items:center; border-radius:50%}
-nav a {left:50%; top:50%}
+nav a:not(.resume),.earth-group,#portrait {position:absolute; width:max(48px,var(--size)); aspect-ratio:1; transform:translate(-50%,-50%); display:grid; place-items:center; border-radius:50%}
+nav a:not(.resume),.earth-group {left:50%; top:50%}
+.resume {position:absolute; top:calc(100% + 43px); left:50%; transform:translateX(-50%); padding:10px 15px; white-space:nowrap; font:13px/1.4 system-ui,sans-serif; color:#bcf6ea; background:#091923e6; border:1px solid #84e2cf66; border-radius:24px}
+.resume:is(:hover,:focus-visible) {color:#071d22; background:#bcf6ea; box-shadow:0 0 22px #43c9ce44}
 nav i,#portrait i {display:block; position:relative; width:var(--size); aspect-ratio:1; border-radius:50%; transition:scale .5s; box-shadow:inset 1px 1px 3px #fff6,0 0 28px var(--glow)}
 nav span {position:absolute; top:calc(100% + 15px); padding:5px; text-shadow:0 1px 5px #000; transition:letter-spacing .4s}
 nav a:is(:focus-visible,:hover) i {scale:1.2}
@@ -32,7 +34,7 @@ nav a:is(:focus-visible,:hover) span {letter-spacing:.28em; color:#ffd494}
  to {box-shadow:0 0 24px #ffce68,0 0 78px #ff8d21ba,0 0 150px #ff671966}
 }
 @keyframes ripple {to {transform:scale(1.46);opacity:0}}
-.earth {--size:clamp(36px,6.6vmin,82px); --glow:#43c9ce44}
+.earth,.earth-group {--size:clamp(36px,6.6vmin,82px); --glow:#43c9ce44}
 .earth i {background:
  radial-gradient(circle at 16% 26%,transparent 12%,#05263866 54%,#030c21 79%),
  radial-gradient(ellipse at 62% 64%,#abdbbc 8%,transparent 10%),
@@ -62,6 +64,7 @@ section a {display:inline-block; padding:10px; text-decoration:underline; text-u
 @media(max-width:650px),(max-height:500px){
  footer span,time {display:none}
  button span {display:none}
+ .resume {top:calc(100% + 33px)}
  nav span {font-size:10px;top:calc(100% + 7px)}
  header {top:3%}
 }
@@ -69,5 +72,12 @@ section a {display:inline-block; padding:10px; text-decoration:underline; text-u
  footer {display:none}
  .sun {--size:48px}
  nav span {top:95%}
+ .resume {top:calc(100% + 21px); padding:7px 12px}
+}
+nav .label-above span {top:auto; bottom:calc(100% + 7px)}
+.label-above .resume {top:auto; bottom:calc(100% + 33px)}
+@media(max-height:500px){
+ .label-above .resume {bottom:calc(100% + 22px)}
+ nav .label-above span {bottom:95%}
 }
 @media(prefers-reduced-motion:reduce){* {transition:none!important}}
