@@ -11,3 +11,5 @@ Drag a planet on the map to move it, or drag a close-up horizontally to spin it.
 Earth uses public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) land boundaries from [world-atlas](https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json). src/earth.js stores land spans by latitude for offline rendering. Colors are illustrative.
 
 The Endurance orbits Saturn every 96 seconds on the map and in the Projects view. Select it to open #films. Blood embeds src/endurance.png directly into the page so the model stays available offline.
+
+Select Earth, then click the globe to open #travel. The travel log and Earth highlights share the visits list in src/travel.js. Each entry contains a three-digit country code, label, map center and zoom. The offline borders in src/countries.json use Natural Earth geometry from [world-atlas countries, 1:110m](https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json).

@@ -5,11 +5,13 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         let template = std.sys.Fs.read_text("src/site.html")?
         let style = std.sys.Fs.read_text("src/sky.css")?
         let earth = std.sys.Fs.read_text("src/earth.js")?
+        let countries = std.sys.Fs.read_text("src/countries.json")?
+        let travel = std.sys.Fs.read_text("src/travel.js")?
         let globe = std.sys.Fs.read_text("src/globe.js")?
         let script = std.sys.Fs.read_text("src/orbits.js")?
         let ship = std.sys.Fs.read("src/endurance.png")?
         let sprite = std.enc.base64_str(ship, .Standard)
-        let page = template.replace("@@style@@", style)
+        let page = template.replace("@@style@@", style).replace("@@countries@@", countries).replace("@@travel@@", travel)
         let page_with_globe = page.replace("@@earth@@", earth).replace("@@globe@@", globe).replace("@@script@@", script)
         std.sys.write_text("index.html", page_with_globe.replace("@@ship@@", sprite))?
     }

@@ -1,6 +1,6 @@
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
-const planets = [...document.querySelectorAll('nav a[href^="#"]:not(.sun)')];
+const planets = [...document.querySelectorAll('nav a[href^="#"]')];
 const ship = document.querySelector('.ship');
 const saturn = planets.find(planet => planet.hash === '#projects');
 const satellite = document.querySelector('.satellite');
@@ -9,13 +9,16 @@ let shipRadius;
 let satelliteRadius = 1;
 const hull = document.querySelector('.hull');
 const article = document.querySelector('article');
+const earth = planets.find(planet => planet.hash === '#about');
+const atlas = document.querySelector('#atlas');
+let resetAtlas;
 const nav = document.querySelector('nav');
 const back = document.querySelector('.back');
 let active, panel, renderGlobe, approaching, arrived;
 let progress = 0, focusX = 0, focusY = 0;
 const portrait = document.querySelector('#portrait');
 const motion = document.querySelector('#motion');
-const clock = document.querySelector('time');
+const clock = document.querySelector('#clock');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reduced.matches;
 // A shared period keeps the three navigation targets separated.
@@ -31,7 +34,13 @@ for (const moon of document.querySelectorAll('.lunar')) {
   moon.getContext('2d').putImageData(moonImage, 0, 0);
 }
 
-const mapEarth = makeGlobe(document.querySelector('.earth canvas'), 'earth', 144);
+// Use the same surface renderer and clock at both ends of each flight.
+const mapGlobes = planets.map(planet => planet === ship ? null :
+  makeGlobe(planet.querySelector('canvas'), planet.className.split(' ')[0], 192));
+
+function drawMapGlobes() {
+  mapGlobes.forEach((render, index) => render?.(elapsed, offsets[index].turn));
+}
 const offsets = [...targets, portrait].map(node => ({node, x:0, y:0, turn:0}));
 const closeup = offsets[targets.length];
 let drag = null;
@@ -46,7 +55,7 @@ function paintOffset(offset) {
   if (paused) {
     if (offset.node === saturn) placeShip();
     if (active) renderGlobe(elapsed, closeup.turn);
-    else mapEarth(elapsed, offsets[0].turn);
+    else drawMapGlobes();
   }
 }
 
@@ -93,7 +102,7 @@ function enableDrag(handle, index) {
       offset.x = drag.x + limit(dx, -box.left, width-box.right);
       offset.y = drag.y + limit(dy, -box.top, height-box.bottom);
     }
-    if (offset === closeup || index === 0) offset.turn = drag.turn + dx / (box.width * 1.8);
+    if (offset === closeup || mapGlobes[index]) offset.turn = drag.turn + dx / (box.width * 1.8);
     paintOffset(offset);
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -291,7 +300,7 @@ function flyToShip() {
 
 // Flight progress is reversible, including halfway through an approach.
 function positionCamera() {
-  if (!active) return;
+  if (!atlas.hidden || !active) return;
   if (transfer) return flyToShip();
   const target = targets[planets.indexOf(active)];
   const fromX = parseFloat(target.style.left), fromY = parseFloat(target.style.top);
@@ -303,6 +312,7 @@ function positionCamera() {
   const scale = Math.pow(ratio, 1-t);
   const dx = (fromX-toX)*(1-t), dy = (fromY-toY)*(1-t);
   portrait.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
+  if (active === earth) portrait.style.setProperty('--approach', t);
   if (active === saturn) {
     // Undo the portrait zoom so the orbit and sprite start at their map sizes.
     const diameter = portrait.offsetWidth;
@@ -351,7 +361,7 @@ function tick(now) {
     y += (mouseY - y) * .045;
   }
   settlePlanets(dt);
-  if (active) {
+  if (active && atlas.hidden) {
     const step = paused || reduced.matches ? 1 : dt / flightSeconds;
     if (transfer) transfer.time = Math.min(1, transfer.time + step);
     progress = Math.min(1, Math.max(0, progress + (approaching ? step : -step)));
@@ -362,7 +372,8 @@ function tick(now) {
       renderGlobe(elapsed, closeup.turn);
     }
   }
-  if (!active) mapEarth(elapsed, offsets[0].turn);
+  portrait.classList.toggle('hint-ready', active === earth && arrived && atlas.hidden);
+  if (!active || progress < .5) drawMapGlobes();
   draw();
   if (!paused && !document.hidden) frame = requestAnimationFrame(tick);
 }
@@ -371,7 +382,7 @@ function syncMotion() {
   if (paused || reduced.matches) landing?.();
   cancelAnimationFrame(frame);
   document.body.classList.toggle('paused', paused);
-  const action = paused ? 'Play' : 'Pause';
+  const action = paused ? 'play' : 'pause';
   motion.querySelector('span').textContent = action;
   motion.setAttribute('aria-label', action + ' motion');
   last = performance.now();
@@ -414,7 +425,27 @@ function landAtSaturn(origin) {
 function navigate() {
   landing?.();
   releasePlanet();
-  const destination = planets.find(planet => planet.hash === location.hash);
+  const travel = location.hash === '#travel';
+  const destination = travel ? earth : planets.find(planet => planet.hash === location.hash);
+  const leavingAtlas = !atlas.hidden;
+  const switching = active === earth && destination === earth && arrived && travel !== leavingAtlas;
+  const fade = switching && !paused && !reduced.matches;
+  if (fade && document.startViewTransition) {
+    const hash = location.hash;
+    document.startViewTransition(() => {
+      if (location.hash === hash) showDestination(destination, travel, switching);
+    });
+  } else {
+    showDestination(destination, travel, switching);
+    if (fade) article.animate([{opacity:0}, {opacity:1}], {duration:200, easing:'ease-out'});
+  }
+}
+
+function showDestination(destination, travel, switching) {
+  const leavingAtlas = !atlas.hidden;
+  atlas.hidden = !travel;
+  portrait.hidden = travel;
+  article.classList.toggle('travel', travel);
   const origin = active === ship && destination === saturn && !paused && !reduced.matches
     ? portrait.getBoundingClientRect() : null;
   endTransfer();
@@ -432,24 +463,40 @@ function navigate() {
     portrait.dataset.world = world;
     article.hidden = false;
     article.scrollTop = 0;
-    panel = article.querySelector(`[data-page="${destination.hash.slice(1)}"]`);
+    panel = article.querySelector(`[data-page="${location.hash.slice(1)}"]`);
     for (const section of article.querySelectorAll('section')) section.hidden = section !== panel;
     panel.style.setProperty('--accent', getComputedStyle(portrait).getPropertyValue('--accent'));
-    document.title = (destination === ship ? 'Film log' : destination.textContent) + ' · Aru Verma';
-    back.hash = active === ship ? saturn.hash : '#home';
-    back.querySelector('span').textContent = active === ship ? 'Saturn' : 'Solar system';
+    const title = travel ? 'travel log' : destination === ship ? 'film log' : destination.textContent;
+    document.title = title + ' · aru verma';
+    back.hash = travel ? earth.hash : active === ship ? saturn.hash : '#home';
+    back.querySelector('span').textContent = travel ? 'earth' : active === ship ? 'saturn' : 'solar system';
     back.hidden = false;
     back.focus({preventScroll:true});
     document.querySelector('.brand').hidden = true;
     document.querySelector('footer').hidden = true;
     nav.inert = true;
     active.querySelector('i').style.visibility = 'hidden';
-    renderGlobe = destination === ship ? renderShip : makeGlobe(portrait.querySelector('canvas'), world);
-    arrived = false;
+    if (travel) {
+      resetAtlas ??= makeAtlas();
+      resetAtlas();
+      progress = 1;
+      arrived = true;
+      nav.style.opacity = 0;
+      if (!switching) {
+        focusX = width/4;
+        focusY = height/2;
+      }
+    } else {
+      if (!(leavingAtlas && destination === earth && renderGlobe)) {
+        renderGlobe = destination === ship ? renderShip : makeGlobe(portrait.querySelector('canvas'), world);
+      }
+      arrived = false;
+    }
   } else {
-    document.title = 'Aru Verma · Solar system';
+    document.title = 'aru verma · solar system';
     article.scrollTop = 0;
   }
+  if (leavingAtlas && !destination) renderGlobe ??= makeGlobe(portrait.querySelector('canvas'), 'earth');
   if (origin) progress = 1;
   syncMotion();
   if (origin) landAtSaturn(origin);
@@ -472,7 +519,20 @@ for (const link of [ship, satellite]) {
     openFilmLog();
   });
 }
+function openAtlas(event) {
+  if (!plainClick(event) || active !== earth || !arrived || !atlas.hidden) return;
+  event.preventDefault();
+  history.pushState({fromEarth:true}, '', '#travel');
+  navigate();
+}
+portrait.addEventListener('click', openAtlas);
 back.addEventListener('click', event => {
+  if (!atlas.hidden && plainClick(event)) {
+    event.preventDefault();
+    if (history.state?.fromEarth) history.back();
+    else location.replace(earth.hash);
+    return;
+  }
   if (active !== ship || !plainClick(event)) return;
   event.preventDefault();
   if (history.state?.fromSaturn) history.back();
@@ -491,9 +551,21 @@ addEventListener('pointermove', event => {
   mouseY = 12 * (event.clientY / height - .5);
 });
 document.addEventListener('visibilitychange', syncMotion);
+const zones = [
+  {label:'utc', hours:0},
+  {label:'est', hours:-5},
+  {label:'pst', hours:-8}
+];
+let zoneIndex = 0;
 function updateClock() {
-  clock.textContent = new Date().toISOString().slice(11, 19) + ' UTC';
+  const {label, hours} = zones[zoneIndex];
+  const time = new Date(Date.now() + hours * 3600000);
+  clock.textContent = time.toISOString().slice(11, 19) + ' ' + label;
 }
+clock.onclick = () => {
+  zoneIndex = (zoneIndex + 1) % zones.length;
+  updateClock();
+};
 updateClock();
 setInterval(updateClock, 1000);
 resize();

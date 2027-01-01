@@ -30,7 +30,7 @@ function drawSanFrancisco(ctx, size, center, seconds) {
   ctx.globalAlpha = clamp(depth * 6);
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, 2*Math.PI);
-  ctx.fillStyle = '#ffb44e';
+  ctx.fillStyle = '#e97732';
   ctx.strokeStyle = '#fff7df';
   ctx.lineWidth = 2;
   ctx.shadowColor = '#64311e';
@@ -56,6 +56,31 @@ function cloudCover(u, v) {
   return (.33*wisps + .25*core) * clamp((.44-Math.abs(v-.5))*10);
 }
 
+// Voyager 2's Great Dark Spot, 1989: 13,000 × 6,600 km at 22° south.
+// Normalize local distances by the two semi-axes on Neptune's sphere.
+const neptuneRadius = 24622;
+const stormSouth = 22*Math.PI/180;
+const stormScale = 2*Math.PI*neptuneRadius*Math.cos(stormSouth)/6500;
+function neptuneShade(u, y, south) {
+  const wind = field(u, y*.045, 10) - .5;
+  const x = (u-.45)*stormScale;
+  const dy = (south-stormSouth)*neptuneRadius/3300 + wind*.11;
+  const distance2 = x*x + dy*dy;
+  const vortex = clamp(1 - .4*distance2);
+  const latitude = y + wind*.012 - .055*x*vortex;
+  const haze = field(u, latitude*.24, 8) - .5;
+  const streak = field(u, latitude*.78, 24) - .5;
+  const belts = .043*Math.cos(latitude*9) + .018*Math.sin(latitude*37)
+              + .032*haze + .017*streak;
+  const spot = smooth(clamp(.5 + (1-distance2 + .14*haze + .06*streak)*1.6));
+  // Broken bright clouds hug the southern edge and trail to the east.
+  const lip = clamp(1 - Math.abs(dy - 1.04 + .42*x*x + .09*streak)*7);
+  const east = clamp(1 - Math.abs(dy - .44 + .26*(x-1) + .12*haze)*9);
+  const companion = lip*clamp(1.4-x*x) + east*clamp(1-Math.abs(x-1.23)*2.3);
+  const clouds = companion*(.93+.38*streak) + smooth(clamp((haze+.42*streak-.42)*6));
+  return .49 - .105*y*y + belts - .235*spot + .38*clouds;
+}
+
 // A seamless painted texture, wrapped around a rotating sphere.
 function makeGlobe(canvas, world, size = 640) {
   const ctx = canvas.getContext('2d');
@@ -66,11 +91,12 @@ function makeGlobe(canvas, world, size = 640) {
   const texture = new Uint32Array(cols * size);
   const longitude = new Int16Array(size * size);
   const edge = new Int16Array(size);
+  const visited = world === 'earth' ? travelMask(cols, size) : null;
   // Build a palette once. The night side and atmospheric rim are lit in CSS.
   const colors = {
     earth: ['#063157','#0b6394','#1aa6bc','#71d7c9','#649f79','#a1c58a','#d6c695','#f5ffff'],
     saturn: ['#743942','#b96148','#d98c5f','#efb678','#ffe4b2','#f5c68d','#bf714c','#ffe6bf'],
-    ice: ['#241568','#463bb9','#345ed9','#4384ef','#81c0ff','#b8d7ff','#e5edff','#ffffff']
+    ice: ['#0c2048','#163975','#23569c','#3478bf','#559bd7','#8cc4eb','#d7efff','#f4fcff']
   }[world].map(hex => parseInt(hex.slice(1), 16));
   const palette = Uint32Array.from({length:256}, (_, i) => {
     const t = i / 255 * 6.999, k = Math.floor(t);
@@ -86,7 +112,8 @@ function makeGlobe(canvas, world, size = 640) {
       const nx = ((x + .5) / size * 2 - 1) / radius;
       longitude[row*size+x] = Math.round(cols * (.5 + Math.asin(nx) / (2*Math.PI)));
     }
-    const v = Math.asin(y) / Math.PI + .5;
+    const south = Math.asin(y);
+    const v = south / Math.PI + .5;
     const spans = earthLand[Math.floor((row + .5) * rows / size)];
     let coast = 0;
     for (let col = 0; col < cols; col++) {
@@ -102,23 +129,20 @@ function makeGlobe(canvas, world, size = 640) {
         shade = land ? .67 - .07*tropics + .14*desert
                      : .13 + .065*tropics + .13*Math.exp(-shore/5);
         if (land && (latitude < -60 || latitude > 70)) shade = .97;
+      } else if (world === 'ice') {
+        shade = neptuneShade(u, y, south);
       } else {
         const fine = field(u, v * .19, 96);
         const flow = field(u, v * .08, 12);
         const latitude = y + (flow-.5)*.024 + (fine-.5)*.004;
         const bands = .18*Math.sin(latitude*17) + .08*Math.sin(latitude*59)
                     + .025*Math.sin(latitude*213);
-        if (world === 'saturn') {
-          shade = .52 + bands + .06*flow + .04*fine;
-        } else {
-          const storm = Math.hypot((u-.45)*33, (y-.27)*11);
-          shade = .36 + bands*.53 + .1*flow + .06*fine
-                - .32*clamp(1.3-storm) + .26*clamp(1-Math.abs(storm-1.2)*4);
-          shade += .43*clamp((flow + fine*.45 - 1.04)*4);
-        }
+        shade = .52 + bands + .06*flow + .04*fine;
       }
       let color = palette[Math.round(clamp(shade)*255)];
       if (world === 'earth') {
+        // Amber land echoes the San Francisco beacon.
+        if (visited && visited[4*(row*cols+col)+3] > 127) color = 0xff82c1ff;
         const cover = cloudCover(u, v);
         if (cover > 0) {
           const red = Math.round(mix(color & 255, 249, cover));
@@ -131,16 +155,17 @@ function makeGlobe(canvas, world, size = 640) {
     }
   }
   let lastFrame = -1, lastTurn = 0;
-  return (seconds, turn = 0) => {
+  function render(seconds, turn = 0) {
     const frame = Math.floor(seconds * 24);
     if (frame === lastFrame && turn === lastTurn) return;
     lastTurn = turn;
     lastFrame = frame;
     // Start over North America so the marker is visible on arrival.
     const earthShift = Math.floor(-100/360 * cols - seconds*16 - turn*cols);
+    const iceShift = Math.floor(-seconds*12.8 - turn*cols);
     for (let row = 0; row < size; row++) {
-      const speed = 1.3 + .15*Math.sin(row*.038);
-      const offset = world === 'earth' ? earthShift : Math.floor(seconds * 16 * speed - turn * cols);
+      const offset = world === 'earth' ? earthShift : world === 'ice' ? iceShift
+        : Math.floor(seconds * 16 * (1.3 + .15*Math.sin((row+.5)/size * 24.32)) - turn * cols);
       const shift = (offset % cols + cols) % cols;
       const end = (row+1)*size - edge[row];
       for (let i = row*size + edge[row]; i < end; i++) {
@@ -149,7 +174,8 @@ function makeGlobe(canvas, world, size = 640) {
     }
     ctx.putImageData(image, 0, 0);
     if (world === 'earth') drawSanFrancisco(ctx, size, earthShift / cols * 2*Math.PI, seconds);
-  };
+  }
+  return render;
 }
 
 // Paint one gibbous Moon for both scales. Dark plains sit beneath a layer

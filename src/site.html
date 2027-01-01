@@ -3,60 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>aru verma · Solar system</title>
-<meta name="description" content="Explore Aru Verma’s personal solar system. About, projects and contact.">
+<title>aru verma · solar system</title>
+<meta name="description" content="explore aru verma’s personal solar system. about, projects and contact.">
 <style>@@style@@</style>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <header>
-<a class="brand" href="#home"><svg viewBox="-20 -20 40 40" width="38" fill="none" stroke="currentColor" aria-hidden="true"><circle r="11"/><ellipse rx="19" ry="6" transform="rotate(-35)"/><circle cx="13" cy="-12" r="2" fill="currentColor"/></svg>Aru Verma</a>
-<a class="back" href="#home" aria-keyshortcuts="Escape" hidden>← &nbsp; <span>Solar system</span> <kbd>Esc</kbd></a>
-<button id="motion" aria-label="Pause motion"><i></i><span>Pause</span></button>
+<a class="brand" href="#home"><svg viewBox="-20 -20 40 40" width="38" fill="none" stroke="currentColor" aria-hidden="true"><circle r="11"/><ellipse rx="19" ry="6" transform="rotate(-35)"/><circle cx="13" cy="-12" r="2" fill="currentColor"/></svg>aru verma</a>
+<a class="back" href="#home" aria-keyshortcuts="Escape" hidden>← &nbsp; <span>solar system</span> <kbd>esc</kbd></a>
+<button id="motion" aria-label="pause motion"><i></i><span>pause</span></button>
 </header>
 <main>
-<nav aria-label="Solar system">
-<a href="#home" class="sun" aria-label="Sun, home"><i></i><span>Home</span></a>
+<nav aria-label="solar system">
+<div class="sun" aria-hidden="true"><i></i></div>
 <div class="earth-group">
-  <a href="#about" class="earth"><i><canvas aria-hidden="true"></canvas><canvas class="lunar" aria-hidden="true"></canvas></i><span>About</span></a>
-  <a class="resume" href="https://drive.google.com/file/d/1t7yOHlUQZv4E_NE9GdcxWwXBob5LcNlU/view?usp=sharing" target="_blank" rel="noopener noreferrer">View résumé ↗</a>
+  <a href="#about" class="earth"><i data-world="earth" aria-hidden="true"><b class="sphere"><canvas></canvas></b><canvas class="lunar"></canvas></i><span>about</span></a>
+  <a class="resume" href="https://drive.google.com/file/d/1t7yOHlUQZv4E_NE9GdcxWwXBob5LcNlU/view?usp=sharing" target="_blank" rel="noopener noreferrer">view résumé ↗</a>
 </div>
-<a href="#projects" class="saturn"><i></i><span>Projects</span></a>
-<a href="#contact" class="ice"><i></i><span>Contact</span></a>
-<a href="#films" class="ship" aria-label="Investigate distant spacecraft"><i aria-hidden="true"></i></a>
+<a href="#projects" class="saturn"><i data-world="saturn" aria-hidden="true"><b class="sphere"><canvas></canvas></b><b class="moon"></b></i><span>projects</span></a>
+<a href="#contact" class="ice"><i data-world="ice" aria-hidden="true"><b class="sphere"><canvas></canvas></b></i><span>contact</span></a>
+<a href="#films" class="ship" aria-label="investigate distant spacecraft"><i aria-hidden="true"></i></a>
 </nav>
 </main>
-<footer><span>Sol &nbsp; / &nbsp; 01</span><b>select a planet to explore</b><time></time></footer>
+<footer><span>sol &nbsp; / &nbsp; 01</span><b>select a planet to explore</b><button id="clock" type="button" title="switch time zone"></button></footer>
 <article hidden>
 <div id="portrait"><div class="craft"><div class="hull"></div></div><div class="sphere" aria-hidden="true"><canvas></canvas></div><div class="moon" aria-hidden="true"><canvas class="lunar"></canvas></div>
-<a class="satellite" href="#films" aria-label="Investigate the Endurance" draggable="false"><i></i></a>
+<div class="earth-secret" aria-hidden="true">
+  <span>✧ &nbsp; hidden atlas</span>
+  <strong>click to explore <b id="visit-count"></b> countries</strong>
 </div>
+<a class="satellite" href="#films" aria-label="investigate the endurance" draggable="false"><i></i></a>
+</div>
+<div id="atlas" hidden>
+  <svg id="atlas-map" viewBox="0 0 1000 500" role="img" aria-label="world map highlighting the countries i've visited"><g></g></svg>
+  <div class="map-caption"><output id="place-name"></output><button id="overview">↙ world view</button></div>
+</div>
+<section data-page="travel">
+<small>01 &nbsp; / &nbsp; earth</small>
+<h1>travel log</h1>
+<p>pick a country to zoom in.</p>
+<div id="places"><span class="counting">and counting!</span></div>
+</section>
 <section data-page="about">
-<small>01 &nbsp; / &nbsp; Earth</small>
-<h1>Aru Verma</h1>
-<p>Hi, I’m Aru. This is my little corner of the internet. I’m experimenting with Blood and building a solar system you can explore.</p>
-<a href="https://www.linkedin.com/in/aru-verma/">LinkedIn ↗</a>
+<small>01 &nbsp; / &nbsp; earth</small>
+<h1>aru verma</h1>
+<p>hi, i’m aru! i'm a software engineer at amazon working on infra that powers search. i'm interested in scalable systems, functional programming, and effect systems. outside of work i'm a movie buff, avid traveler, and love to lift. always open to working on interesting projects, just reach out :)</p>
+<div class="contact-links">
+  <a href="https://www.linkedin.com/in/aru-verma/">linkedin ↗</a>
+  <a href="mailto:cavsaru@gmail.com">email me ↗</a>
+</div>
 </section>
 <section data-page="projects">
-<small>02 &nbsp; / &nbsp; Saturn</small>
-<h1>Projects</h1>
-<p>My first entry here is the map you just flew through. A tiny interactive orrery built with light, gradients and a few hundred stars.</p>
-<a href="https://github.com/Not-Aru">GitHub ↗</a>
+<small>02 &nbsp; / &nbsp; saturn</small>
+<h1>projects</h1>
+<p>my first entry here is the map you just flew through. a tiny interactive orrery built with light, gradients and a few hundred stars.</p>
+<a href="https://github.com/Not-Aru">github ↗</a>
 </section>
 <section data-page="contact">
-<small>03 &nbsp; / &nbsp; Neptune</small>
-<h1>Say hello</h1>
-<p>Have a question or an idea for something we could build together?</p>
-<a href="https://www.linkedin.com/in/aru-verma/">Message me on LinkedIn ↗</a>
+<small>03 &nbsp; / &nbsp; neptune</small>
+<h1>reach out!</h1>
+<p>questions, opinions, rants, whatever</p>
+<div class="contact-links">
+  <a href="https://www.linkedin.com/in/aru-verma/">linkedin ↗</a>
+  <a href="mailto:cavsaru@gmail.com">email me ↗</a>
+</div>
 </section>
 <section data-page="films">
-<small>04 &nbsp; / &nbsp; Endurance</small>
-<h1>Film log</h1>
-<p>You found the Endurance. Here’s what I’ve been watching back on Earth.</p>
-<a href="https://letterboxd.com/notaru/" target="_blank" rel="noopener noreferrer">My Letterboxd ↗</a>
+<small>04 &nbsp; / &nbsp; endurance</small>
+<h1>film log</h1>
+<p>you found the endurance! here’s what i’ve been watching back on earth.</p>
+<a href="https://letterboxd.com/notaru/" target="_blank" rel="noopener noreferrer">my letterboxd ↗</a>
 </section>
 </article>
 <script>@@earth@@</script>
+<script type="application/json" id="geography">@@countries@@</script>
+<script>@@travel@@</script>
 <script>@@globe@@</script>
 <script>@@script@@</script>
 </body>
